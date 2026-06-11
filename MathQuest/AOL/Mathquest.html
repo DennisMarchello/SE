@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff3d6">
+<title>Mathquest!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff3d6;
+    --bg2:#ffe0ec;
+    --bg3:#dff3ff;
+    --ink:#2d2150;
+    --card:#ffffff;
+    --plus:#ff7a59;
+    --minus:#4dabf7;
+    --times:#9775fa;
+    --divide:#51cf66;
+    --sun:#ffd43b;
+    --shadow:rgba(45,33,80,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Fredoka',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    min-height:100dvh;
+    background:
+      radial-gradient(circle at 15% 20%, var(--bg2), transparent 45%),
+      radial-gradient(circle at 85% 15%, var(--bg3), transparent 45%),
+      radial-gradient(circle at 50% 100%, var(--sun) , transparent 55%),
+      var(--bg1);
+    background-attachment:fixed;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:14px;
+    padding-top:max(14px, env(safe-area-inset-top));
+    padding-bottom:max(14px, env(safe-area-inset-bottom));
+    overflow-x:hidden;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-text-size-adjust:100%;
+  }
+
+  .key,.op-btn,.grade-btn,.start-btn,.back{-webkit-touch-callout:none;touch-action:manipulation;}
+  .deco{position:fixed;font-size:42px;opacity:.5;pointer-events:none;animation:float 6s ease-in-out infinite;}
+  .deco.d1{top:8%;left:6%;animation-delay:0s;}
+  .deco.d2{top:14%;right:8%;font-size:54px;animation-delay:1.2s;}
+  .deco.d3{bottom:10%;left:9%;font-size:48px;animation-delay:.6s;}
+  .deco.d4{bottom:16%;right:7%;animation-delay:2s;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-18px) rotate(6deg);}}
+
+  .app{
+    width:100%;
+    max-width:460px;
+    background:var(--card);
+    border-radius:32px;
+    padding:26px 22px 30px;
+    box-shadow:0 18px 0 -4px var(--shadow), 0 30px 60px -20px var(--shadow);
+    border:4px solid #fff;
+    position:relative;
+    z-index:2;
+  }
+  h1{
+    font-family:'Baloo 2',cursive;
+    font-size:30px;
+    text-align:center;
+    line-height:1;
+    margin-bottom:4px;
+    background:linear-gradient(90deg,var(--plus),var(--times),var(--minus));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .subtitle{text-align:center;font-size:15px;opacity:.65;margin-bottom:18px;}
+
+  /* ----- SETUP SCREEN ----- */
+  .label{font-weight:600;font-size:15px;margin:14px 2px 8px;}
+  .grades{display:flex;gap:10px;}
+  .grade-btn{
+    flex:1;border:none;cursor:pointer;border-radius:18px;padding:16px 0;
+    font-family:'Baloo 2';font-weight:800;font-size:20px;color:var(--ink);
+    background:#f1ecff;transition:transform .12s, box-shadow .12s;
+  }
+  .grade-btn small{display:block;font-family:'Fredoka';font-weight:500;font-size:11px;opacity:.7;margin-top:2px;}
+  .grade-btn.active{background:var(--sun);box-shadow:0 6px 0 #e6b800;transform:translateY(-2px);}
+
+  .ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .op-btn{
+    border:none;cursor:pointer;border-radius:18px;padding:16px;color:#fff;
+    font-family:'Baloo 2';font-weight:800;font-size:17px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    opacity:.45;transition:opacity .15s, transform .12s;
+  }
+  .op-btn .sym{font-size:24px;}
+  .op-btn.on{opacity:1;transform:scale(1.03);}
+  .op-plus{background:var(--plus);}
+  .op-minus{background:var(--minus);}
+  .op-times{background:var(--times);}
+  .op-divide{background:var(--divide);}
+
+  .start-btn{
+    width:100%;margin-top:22px;border:none;cursor:pointer;border-radius:20px;
+    padding:18px;font-family:'Baloo 2';font-weight:800;font-size:22px;color:#fff;
+    background:linear-gradient(90deg,var(--plus),var(--times));
+    box-shadow:0 8px 0 #7a4fd6;transition:transform .1s, box-shadow .1s;
+  }
+  .start-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #7a4fd6;}
+  .warn{color:var(--plus);text-align:center;font-size:13px;margin-top:10px;height:16px;font-weight:600;}
+
+  /* ----- QUIZ SCREEN ----- */
+  .hidden{display:none;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .stat{background:#f1ecff;border-radius:16px;padding:8px 14px;font-family:'Baloo 2';font-weight:700;font-size:15px;text-align:center;}
+  .stat span{display:block;font-size:22px;line-height:1;}
+  .stat.streak{background:#fff0d6;}
+  .back{background:none;border:none;font-size:26px;cursor:pointer;line-height:1;}
+
+  .progress{height:12px;background:#eee;border-radius:10px;overflow:hidden;margin-bottom:18px;}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--divide),var(--minus));transition:width .3s;border-radius:10px;}
+
+  .question-card{
+    border-radius:24px;padding:28px 18px;text-align:center;margin-bottom:18px;
+    color:#fff;position:relative;overflow:hidden;
+    transition:background .3s;
+  }
+  .question{font-family:'Baloo 2';font-weight:800;font-size:48px;line-height:1;}
+  .qmascot{font-size:34px;display:block;margin-bottom:6px;}
+
+  .answer-input{
+    width:100%;text-align:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:40px;
+    border:4px dashed #d9d2ff;border-radius:20px;padding:14px;color:var(--ink);
+    background:#faf8ff;outline:none;margin-bottom:14px;pointer-events:none;caret-color:transparent;
+  }
+  .answer-input:focus{border-color:var(--times);}
+
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+  .key{
+    border:none;cursor:pointer;border-radius:16px;padding:16px 0;
+    font-family:'Baloo 2';font-weight:700;font-size:24px;color:var(--ink);
+    background:#f1ecff;box-shadow:0 4px 0 #d9d2ff;transition:transform .08s, box-shadow .08s;
+  }
+  .key:active{transform:translateY(3px);box-shadow:0 1px 0 #d9d2ff;}
+  .key.del{background:#ffe0e0;box-shadow:0 4px 0 #ffc2c2;}
+  .key.ok{background:var(--divide);color:#fff;box-shadow:0 4px 0 #2f9e44;}
+
+  .feedback{text-align:center;font-family:'Baloo 2';font-weight:800;font-size:22px;height:30px;margin-top:14px;}
+
+  /* ----- RESULT SCREEN ----- */
+  .result{text-align:center;padding:10px 0;}
+  .result .big{font-size:70px;}
+  .result h2{font-family:'Baloo 2';font-size:30px;margin:6px 0;}
+  .result .score-line{font-size:20px;margin:12px 0;}
+  .stars{font-size:34px;letter-spacing:4px;margin:10px 0;}
+
+  /* pop animation */
+  @keyframes pop{0%{transform:scale(.6);opacity:0;}60%{transform:scale(1.15);}100%{transform:scale(1);opacity:1;}}
+  .pop{animation:pop .35s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-9px);}40%{transform:translateX(9px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+  .shake{animation:shake .4s;}
+
+  /* confetti */
+  .confetti{position:fixed;top:-20px;font-size:22px;z-index:50;pointer-events:none;animation:fall 2.4s linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(600deg);opacity:0;}}
+
+  /* ===== HP: layar sempit ===== */
+  @media (max-width:480px){
+    .app{padding:20px 16px 24px;border-radius:26px;box-shadow:0 12px 0 -4px var(--shadow),0 22px 44px -18px var(--shadow);}
+    h1{font-size:26px;}
+    .subtitle{font-size:14px;margin-bottom:14px;}
+    .deco{font-size:30px !important;opacity:.32;}
+    .deco.d2{font-size:36px !important;}
+    .grade-btn{font-size:18px;padding:13px 0;}
+    .op-btn{font-size:15px;padding:14px 8px;}
+    .op-btn .sym{font-size:20px;}
+    .question{font-size:42px;}
+    .answer-input{font-size:34px;padding:11px;}
+    .key{font-size:22px;padding:15px 0;}
+  }
+  /* ===== HP: layar pendek (mode quiz harus muat tanpa scroll) ===== */
+  @media (max-height:760px){
+    .question-card{padding:18px 14px;}
+    .question{font-size:38px;}
+    .qmascot{font-size:28px;margin-bottom:2px;}
+    .answer-input{font-size:30px;padding:9px;margin-bottom:10px;}
+    .key{padding:13px 0;font-size:21px;}
+    .keypad{gap:7px;}
+    .feedback{font-size:19px;height:24px;margin-top:8px;}
+    .progress{margin-bottom:12px;}
+    .topbar{margin-bottom:10px;}
+  }
+  /* matikan animasi bagi yang sensitif gerak */
+  @media (prefers-reduced-motion:reduce){
+    .deco{animation:none;} .pop,.shake{animation:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="deco d1">➕</div>
+  <div class="deco d2">✨</div>
+  <div class="deco d3">🎈</div>
+  <div class="deco d4">⭐</div>
+
+  <div class="app">
+    <!-- SETUP -->
+    <section id="setup">
+      <h1>Mathquest !</h1>
+      <p class="subtitle">Yuk latihan berhitung 🧮</p>
+
+      <div class="label">Pilih Kelas</div>
+      <div class="grades">
+        <button class="grade-btn active" data-grade="1">1<small>angka kecil</small></button>
+        <button class="grade-btn" data-grade="2">2<small>menengah</small></button>
+        <button class="grade-btn" data-grade="3">3<small>tantangan</small></button>
+      </div>
+
+      <div class="label">Pilih Operasi (boleh lebih dari satu)</div>
+      <div class="ops">
+        <button class="op-btn op-plus on" data-op="plus"><span class="sym">➕</span> Tambah</button>
+        <button class="op-btn op-minus on" data-op="minus"><span class="sym">➖</span> Kurang</button>
+        <button class="op-btn op-times" data-op="times"><span class="sym">✖️</span> Kali</button>
+        <button class="op-btn op-divide" data-op="divide"><span class="sym">➗</span> Bagi</button>
+      </div>
+
+      <button class="start-btn" id="startBtn">Mulai Main! 🚀</button>
+      <div class="warn" id="warn"></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="hidden">
+      <div class="topbar">
+        <button class="back" id="backBtn">⬅️</button>
+        <div class="stat">Skor<span id="scoreVal">0</span></div>
+        <div class="stat streak">Streak 🔥<span id="streakVal">0</span></div>
+      </div>
+      <div class="progress"><div class="progress-fill" id="progFill"></div></div>
+
+      <div class="question-card" id="qCard">
+        <span class="qmascot" id="mascot">🦊</span>
+        <div class="question" id="questionText">2 + 3</div>
+      </div>
+
+      <input class="answer-input" id="answer" inputmode="none" readonly tabindex="-1" placeholder="?">
+
+      <div class="keypad">
+        <button class="key" data-k="1">1</button>
+        <button class="key" data-k="2">2</button>
+        <button class="key" data-k="3">3</button>
+        <button class="key" data-k="4">4</button>
+        <button class="key" data-k="5">5</button>
+        <button class="key" data-k="6">6</button>
+        <button class="key" data-k="7">7</button>
+        <button class="key" data-k="8">8</button>
+        <button class="key" data-k="9">9</button>
+        <button class="key del" data-k="del">⌫</button>
+        <button class="key" data-k="0">0</button>
+        <button class="key ok" data-k="ok">✓</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="result" class="hidden">
+      <div class="result">
+        <div class="big" id="resultEmoji">🏆</div>
+        <h2 id="resultTitle">Hebat!</h2>
+        <div class="stars" id="resultStars">⭐⭐⭐</div>
+        <div class="score-line">Kamu menjawab <b id="correctCount">0</b> dari <b id="totalCount">10</b> dengan benar</div>
+        <div class="score-line">Streak terpanjang: <b id="bestStreak">0</b> 🔥</div>
+        <button class="start-btn" id="againBtn" style="margin-top:18px;">Main Lagi! 🔄</button>
+      </div>
+    </section>
+  </div>
+
+<script>
+  const TOTAL_Q = 10;
+  const opColors = {plus:'var(--plus)',minus:'var(--minus)',times:'var(--times)',divide:'var(--divide)'};
+  const opSymbol = {plus:'+',minus:'−',times:'×',divide:'÷'};
+  const mascots = ['🦊','🐰','🐼','🐸','🦁','🐵','🐙','🦄'];
+
+  let grade = 1;
+  let selectedOps = {plus:true,minus:true,times:false,divide:false};
+  let qIndex, score, streak, bestStreak, current;
+
+  // ---- SETUP interactions ----
+  document.querySelectorAll('.grade-btn').forEach(b=>{
+    b.onclick=()=>{
+      document.querySelectorAll('.grade-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      grade=+b.dataset.grade;
+    };
+  });
+  document.querySelectorAll('.op-btn').forEach(b=>{
+    b.onclick=()=>{
+      const op=b.dataset.op;
+      selectedOps[op]=!selectedOps[op];
+      b.classList.toggle('on',selectedOps[op]);
+    };
+  });
+
+  document.getElementById('startBtn').onclick=()=>{
+    const active=Object.keys(selectedOps).filter(o=>selectedOps[o]);
+    if(active.length===0){ document.getElementById('warn').textContent='Pilih minimal satu operasi ya! 😊'; return; }
+    document.getElementById('warn').textContent='';
+    startQuiz();
+  };
+  document.getElementById('backBtn').onclick=()=>show('setup');
+  document.getElementById('againBtn').onclick=()=>show('setup');
+
+  function show(id){
+    ['setup','quiz','result'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  // ---- number ranges per grade ----
+  function rnd(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+  function makeProblem(op){
+    let a,b,ans,text;
+    if(op==='plus'){
+      const max = grade===1?10:grade===2?50:100;
+      a=rnd(1,max); b=rnd(1,max); ans=a+b;
+    }else if(op==='minus'){
+      const max = grade===1?10:grade===2?50:100;
+      a=rnd(1,max); b=rnd(1,a); ans=a-b; 
+    }else if(op==='times'){
+      const max = grade===1?5:grade===2?10:12;
+      a=rnd(1,max); b=rnd(1,max); ans=a*b;
+    }else{ 
+      const maxQ = grade===1?5:grade===2?10:12;
+      const divisor=rnd(2,grade===1?5:grade===2?9:12);
+      const quotient=rnd(1,maxQ);
+      a=divisor*quotient; b=divisor; ans=quotient;
+    }
+    text=`${a} ${opSymbol[op]} ${b}`;
+    return {text,ans,op};
+  }
+
+  function nextProblem(){
+    const active=Object.keys(selectedOps).filter(o=>selectedOps[o]);
+    const op=active[rnd(0,active.length-1)];
+    current=makeProblem(op);
+    const card=document.getElementById('qCard');
+    card.style.background=opColors[op];
+    const qt=document.getElementById('questionText');
+    qt.textContent=current.text;
+    qt.classList.remove('pop');void qt.offsetWidth;qt.classList.add('pop');
+    document.getElementById('mascot').textContent=mascots[rnd(0,mascots.length-1)];
+    document.getElementById('answer').value='';
+    document.getElementById('feedback').textContent='';
+    document.getElementById('progFill').style.width=(qIndex/TOTAL_Q*100)+'%';
+  }
+
+  function startQuiz(){
+    qIndex=0;score=0;streak=0;bestStreak=0;
+    document.getElementById('scoreVal').textContent=0;
+    document.getElementById('streakVal').textContent=0;
+    show('quiz');
+    nextProblem();
+  }
+
+  // ---- keypad ----
+  document.querySelectorAll('.key').forEach(k=>{
+    k.onclick=()=>{
+      const v=k.dataset.k;
+      const inp=document.getElementById('answer');
+      if(v==='del'){inp.value=inp.value.slice(0,-1);}
+      else if(v==='ok'){checkAnswer();}
+      else{ if(inp.value.length<4) inp.value+=v; }
+    };
+  });
+  // keyboard support for desktop
+  document.addEventListener('keydown',e=>{
+    if(document.getElementById('quiz').classList.contains('hidden'))return;
+    const inp=document.getElementById('answer');
+    if(e.key>='0'&&e.key<='9'){if(inp.value.length<4)inp.value+=e.key;}
+    else if(e.key==='Backspace'){inp.value=inp.value.slice(0,-1);}
+    else if(e.key==='Enter'){checkAnswer();}
+  });
+
+  function checkAnswer(){
+    const inp=document.getElementById('answer');
+    if(inp.value==='')return;
+    const fb=document.getElementById('feedback');
+    const correct = +inp.value===current.ans;
+    if(correct){
+      score+=10; streak++; bestStreak=Math.max(bestStreak,streak);
+      const cheers=['Benar! 🎉','Hebat! ⭐','Keren! 👏','Pintar! 🌟','Mantap! 🚀'];
+      fb.textContent=cheers[rnd(0,cheers.length-1)];
+      fb.style.color='var(--divide)';
+      document.getElementById('scoreVal').textContent=score;
+      document.getElementById('streakVal').textContent=streak;
+      if(streak>0 && streak%5===0) burstConfetti();
+    }else{
+      streak=0;
+      fb.textContent=`Oops! Jawabannya ${current.ans} 💪`;
+      fb.style.color='var(--plus)';
+      document.getElementById('streakVal').textContent=0;
+      const card=document.getElementById('qCard');
+      card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+    }
+    qIndex++;
+    setTimeout(()=>{
+      if(qIndex>=TOTAL_Q) finish();
+      else nextProblem();
+    }, correct?700:1300);
+  }
+
+  function finish(){
+    document.getElementById('progFill').style.width='100%';
+    const correctCount=score/10;
+    document.getElementById('correctCount').textContent=correctCount;
+    document.getElementById('totalCount').textContent=TOTAL_Q;
+    document.getElementById('bestStreak').textContent=bestStreak;
+    let stars,emoji,title;
+    if(correctCount>=9){stars='⭐⭐⭐';emoji='🏆';title='Luar Biasa!';}
+    else if(correctCount>=7){stars='⭐⭐';emoji='🎉';title='Bagus Sekali!';}
+    else if(correctCount>=4){stars='⭐';emoji='😊';title='Sudah Bagus!';}
+    else{stars='✨';emoji='💪';title='Terus Berlatih!';}
+    document.getElementById('resultStars').textContent=stars;
+    document.getElementById('resultEmoji').textContent=emoji;
+    document.getElementById('resultTitle').textContent=title;
+    show('result');
+    if(correctCount>=7) burstConfetti();
+  }
+
+  function burstConfetti(){
+    const emojis=['🎉','⭐','🎈','✨','🌈','💫'];
+    for(let i=0;i<24;i++){
+      const c=document.createElement('div');
+      c.className='confetti';
+      c.textContent=emojis[rnd(0,emojis.length-1)];
+      c.style.left=rnd(0,100)+'vw';
+      c.style.animationDelay=(Math.random()*0.6)+'s';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),3200);
+    }
+  }
+</script>
+</body>
+</html>
